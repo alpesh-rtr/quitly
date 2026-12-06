@@ -90,7 +90,7 @@ public class AuthController {
                 .status(HttpStatus.FOUND)
                 .header(HttpHeaders.SET_COOKIE, cookie)
                 .location(URI.create(
-                        "https://quitly.site/app/dashboard"
+                        "https://www.quitly.site/app/dashboard"
                 ))
                 .build();
     }
