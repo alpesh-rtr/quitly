@@ -1,6 +1,5 @@
 package com.platforms.quitly.controller;
 
-import com.platforms.quitly.enums.Provider;
 import com.platforms.quitly.model.User;
 import com.platforms.quitly.repository.UserRepository;
 import com.platforms.quitly.service.AuthService;
@@ -35,6 +34,6 @@ public class GoogleAuth implements AuthenticationSuccessHandler {
         String refreshToken=tokenService.createRefreshToken(user);
         String cookie=tokenService.createCookie(refreshToken).toString();
         response.addHeader(HttpHeaders.SET_COOKIE,cookie);
-        response.sendRedirect("http://localhost:8080/");
+        response.sendRedirect("http://localhost:5173/app/dashboard");
     }
 }

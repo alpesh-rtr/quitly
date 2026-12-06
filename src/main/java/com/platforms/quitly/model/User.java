@@ -17,6 +17,7 @@ public class User {
     private UUID id;
 
    @NotBlank
+   @Column(unique = true)
    private String email;
 
    private String password;

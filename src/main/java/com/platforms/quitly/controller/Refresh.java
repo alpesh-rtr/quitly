@@ -8,17 +8,20 @@ import com.platforms.quitly.model.User;
 import com.platforms.quitly.repository.TokenRepository;
 import com.platforms.quitly.service.TokenService;
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-@RestController("/auth/v1")
+@RestController
+@RequestMapping("/auth/v1")
 @AllArgsConstructor
 public class Refresh {
 
@@ -47,6 +50,7 @@ public class Refresh {
                 token.getUser().getId().toString()
         );
         return ResponseEntity.status(HttpStatus.OK)
+                .header(HttpHeaders.SET_COOKIE,cookie.toString())
                 .body(new ApiResponse<>(
                         true,
                         "Token granted",

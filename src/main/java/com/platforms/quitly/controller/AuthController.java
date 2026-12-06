@@ -20,8 +20,10 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.IOException;
+import java.net.URI;
 import java.util.UUID;
 
 @RestController
@@ -70,19 +72,27 @@ public class AuthController {
     }
 
     @GetMapping("/email/verify")
-    public ResponseEntity<?> verifyEmail(@RequestParam String token, HttpServletResponse redirection) throws IOException {
-        UUID id=authService.verifyEmail(token);
-        User user=userRepository.findById(id).orElseThrow();
-        String refreshToken= tokenService.createRefreshToken(user);
-        String cookie=tokenService.createCookie(refreshToken).toString();
-        ApiResponse<Void> response=new ApiResponse<>(
-                true,
-                "Email verified",
-                null
-        );
-        redirection.addHeader(HttpHeaders.SET_COOKIE,cookie);
-        redirection.sendRedirect("http://localhost:5173/");
-        return ResponseEntity.status(HttpStatus.OK).body(response);
+    public ResponseEntity<Void> verifyEmail(
+            @RequestParam String token) {
+
+        UUID id = authService.verifyEmail(token);
+
+        User user = userRepository.findById(id)
+                .orElseThrow();
+
+        String refreshToken =
+                tokenService.createRefreshToken(user);
+
+        String cookie =
+                tokenService.createCookie(refreshToken).toString();
+
+        return ResponseEntity
+                .status(HttpStatus.FOUND)
+                .header(HttpHeaders.SET_COOKIE, cookie)
+                .location(URI.create(
+                        "http://localhost:5173/app/dashboard"
+                ))
+                .build();
     }
 
     @PostMapping("/forgot-password")
@@ -97,16 +107,23 @@ public class AuthController {
                 .body(res);
     }
 
-    @PostMapping("/reset-password")
-    public ResponseEntity<?> forgotPassword(HttpServletResponse response,@PathVariable String token) throws IOException{
-        ApiResponse<Void> res=new ApiResponse<>(
-                true,
-                "Reset Initiated",
-                null
-        );
-        response.sendRedirect("http://localhost:8080/reset-password?token="+token);
-        return ResponseEntity.status(HttpStatus.OK)
-                .body(res);
+    @GetMapping("/reset-password")
+    public ResponseEntity<Void> forgotPassword(
+            @RequestParam String token) {
+
+        URI redirectUri = UriComponentsBuilder
+                .fromUriString(
+                        "http://localhost:5173/reset-password"
+                )
+                .queryParam("token", token)
+                .build()
+                .encode()
+                .toUri();
+
+        return ResponseEntity
+                .status(HttpStatus.FOUND)
+                .location(redirectUri)
+                .build();
     }
 
     @PostMapping("/update-password")
@@ -136,5 +153,17 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.OK)
                 .header(HttpHeaders.SET_COOKIE,cookie)
                 .body(res);
+    }
+
+    @GetMapping("/resend-email")
+    public ResponseEntity<?> resendEmail(String email){
+        emailService.sendVerificationMail(email);
+        ApiResponse<String> res=new ApiResponse<>(
+                true,
+                "Email sent",
+                null
+        );
+
+        return ResponseEntity.status(HttpStatus.OK).body(res);
     }
 }
