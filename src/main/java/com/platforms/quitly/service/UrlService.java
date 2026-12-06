@@ -1,3 +1,4 @@
+
 package com.platforms.quitly.service;
 
 import com.platforms.quitly.dto.UrlDTO;
@@ -21,6 +22,7 @@ public class UrlService {
     private final UrlRepository urlRepository;
 
     private static final SecureRandom RANDOM = new SecureRandom();
+
     private static final String ALPHABET =
             "23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 
@@ -47,21 +49,33 @@ public class UrlService {
         String shortCode;
 
         if (alias != null && !alias.isBlank()) {
+            alias = alias.trim();
+
+            if (urlRepository.findByShortCode(alias).isPresent()) {
+                throw new IllegalArgumentException("Alias is already taken");
+            }
+
             shortCode = alias;
             url.setAlias(alias);
+
         } else {
-            shortCode = generateShortCode();
+            do {
+                shortCode = generateShortCode();
+            } while (urlRepository.findByShortCode(shortCode).isPresent());
+
             url.setAlias(null);
         }
 
         url.setShortCode(shortCode);
 
-        // Attach user only when logged in
-        if (authentication != null) {
-            UUID userId = (UUID) authentication.getPrincipal();
+        // Attach user only when authenticated
+        if (authentication != null
+                && authentication.isAuthenticated()
+                && authentication.getPrincipal() instanceof UUID userId) {
 
             User user = userRepository.findById(userId)
-                    .orElseThrow();
+                    .orElseThrow(() ->
+                            new IllegalArgumentException("User not found"));
 
             url.setUser(user);
         }
@@ -71,9 +85,10 @@ public class UrlService {
         return shortCode;
     }
 
-    public String getOriginalUrl(String code){
-        return urlRepository.findByShortCode(code).orElseThrow().getLink();
+    public String getOriginalUrl(String code) {
+        return urlRepository.findByShortCode(code)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Short URL not found"))
+                .getLink();
     }
-
-    
 }

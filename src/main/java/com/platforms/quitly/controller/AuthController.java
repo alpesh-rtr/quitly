@@ -90,7 +90,7 @@ public class AuthController {
                 .status(HttpStatus.FOUND)
                 .header(HttpHeaders.SET_COOKIE, cookie)
                 .location(URI.create(
-                        "http://localhost:5173/app/dashboard"
+                        "https://quitly.site/app/dashboard"
                 ))
                 .build();
     }
@@ -113,7 +113,7 @@ public class AuthController {
 
         URI redirectUri = UriComponentsBuilder
                 .fromUriString(
-                        "http://localhost:5173/reset-password"
+                        "https://quitly.site/reset-password"
                 )
                 .queryParam("token", token)
                 .build()

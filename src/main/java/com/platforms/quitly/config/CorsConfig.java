@@ -1,3 +1,4 @@
+
 package com.platforms.quitly.config;
 
 import org.springframework.context.annotation.Bean;
@@ -15,20 +16,23 @@ public class CorsConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
 
-        config.setAllowedOrigins(
-                List.of("https://localhost:5173")
-        );
+        config.setAllowedOrigins(List.of(
+                "https://quitly.site",
+                "https://www.quitly.site",
+                "http://localhost:5173"
+        ));
 
-        config.setAllowedMethods(
-                List.of("GET", "POST", "PUT", "PATCH",
-                        "DELETE", "OPTIONS")
-        );
+        config.setAllowedMethods(List.of(
+                "GET", "POST", "PUT", "PATCH",
+                "DELETE", "OPTIONS"
+        ));
 
-        config.setAllowedHeaders(
-                List.of("Authorization", "Content-Type", "Accept")
-        );
+        config.setAllowedHeaders(List.of(
+                "Authorization",
+                "Content-Type",
+                "Accept"
+        ));
 
-        // Enable only if your frontend uses cookies for authentication.
         config.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source =

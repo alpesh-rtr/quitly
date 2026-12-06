@@ -26,7 +26,7 @@ public class JwtUtility {
        return Jwts
                 .builder()
                 .subject(id.toString())
-                .claim("email",id.toString())
+                .claim("email",email)
                 .issuedAt(Date.from(Instant.now()))
                 .expiration(Date.from(Instant.now().plus(1, ChronoUnit.HOURS)))
                 .signWith(secretKey)

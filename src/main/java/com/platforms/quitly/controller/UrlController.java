@@ -1,11 +1,10 @@
+
 package com.platforms.quitly.controller;
 
 import com.platforms.quitly.common.ApiResponse;
 import com.platforms.quitly.dto.UrlDTO;
 import com.platforms.quitly.model.Url;
-import com.platforms.quitly.model.User;
 import com.platforms.quitly.repository.UrlRepository;
-import com.platforms.quitly.repository.UserRepository;
 import com.platforms.quitly.service.UrlService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -15,13 +14,13 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @AllArgsConstructor
 public class UrlController {
 
     private final UrlService urlService;
-    private final UserRepository userRepository;
     private final UrlRepository urlRepository;
 
     @PostMapping("/url/shorten")
@@ -29,9 +28,11 @@ public class UrlController {
             @RequestBody UrlDTO urlDTO,
             Authentication authentication) {
 
-        if (urlDTO.getAlias() != null &&
-                !urlDTO.getAlias().isBlank() &&
-                authentication == null) {
+        // Custom aliases require authentication.
+        if (urlDTO.getAlias() != null
+                && !urlDTO.getAlias().isBlank()
+                && (authentication == null
+                || !authentication.isAuthenticated())) {
 
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(new ApiResponse<>(
@@ -41,7 +42,7 @@ public class UrlController {
                     ));
         }
 
-        String shortUrl = "http://localhost:8080/"
+        String shortUrl = "https://quitly.site/"
                 + urlService.saveUrl(urlDTO, authentication);
 
         ApiResponse<String> res = new ApiResponse<>(
@@ -54,25 +55,38 @@ public class UrlController {
     }
 
     @GetMapping("/{code}")
-    public ResponseEntity<?> redirectUrl(@PathVariable String code){
-        String originalUrl= urlService.getOriginalUrl(code);
+    public ResponseEntity<?> redirectUrl(
+            @PathVariable String code) {
+
+        String originalUrl = urlService.getOriginalUrl(code);
+
         return ResponseEntity.status(HttpStatus.FOUND)
                 .location(URI.create(originalUrl))
                 .build();
     }
 
     @GetMapping("/get-all-links")
-    public ResponseEntity<?> getAllLinks(String email){
-        User user=userRepository.findByEmail(email).orElseThrow();
-        List<Url> urls=urlRepository.findAllByUser_IdOrderByCreatedAtDesc(user.getId());
-        ApiResponse<List<Url>> res=new ApiResponse<>(
+    public ResponseEntity<?> getAllLinks(
+            Authentication authentication) {
+
+        if (authentication == null
+                || !authentication.isAuthenticated()) {
+
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .build();
+        }
+
+        UUID userId = (UUID) authentication.getPrincipal();
+
+        List<Url> urls = urlRepository
+                .findAllByUser_IdOrderByCreatedAtDesc(userId);
+
+        ApiResponse<List<Url>> res = new ApiResponse<>(
                 true,
                 "Records found",
                 urls
         );
 
-        return ResponseEntity.status(HttpStatus.FOUND).body(res);
+        return ResponseEntity.ok(res);
     }
-
-
 }

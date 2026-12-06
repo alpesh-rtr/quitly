@@ -34,6 +34,6 @@ public class GoogleAuth implements AuthenticationSuccessHandler {
         String refreshToken=tokenService.createRefreshToken(user);
         String cookie=tokenService.createCookie(refreshToken).toString();
         response.addHeader(HttpHeaders.SET_COOKIE,cookie);
-        response.sendRedirect("http://localhost:5173/app/dashboard");
+        response.sendRedirect("https://quitly.site/app/dashboard");
     }
 }
