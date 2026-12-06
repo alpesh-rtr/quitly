@@ -9,6 +9,7 @@ import com.platforms.quitly.repository.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
@@ -91,4 +92,11 @@ public class UrlService {
                         new IllegalArgumentException("Short URL not found"))
                 .getLink();
     }
+
+    @Transactional
+    public void deleteUrl(String code, UUID userId){
+        Url url=urlRepository.findByShortCodeAndUser_Id(code,userId).orElseThrow();
+        urlRepository.delete(url);
+    }
 }
+

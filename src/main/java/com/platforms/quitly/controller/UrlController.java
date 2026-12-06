@@ -89,4 +89,11 @@ public class UrlController {
 
         return ResponseEntity.ok(res);
     }
+
+    @DeleteMapping("/delete-url/{code}")
+    public ResponseEntity<?> deleteUrl(@PathVariable String code, Authentication authentication){
+        UUID userId=(UUID) authentication.getPrincipal();
+        urlService.deleteUrl(code,userId);
+        return ResponseEntity.noContent().build();
+    }
 }

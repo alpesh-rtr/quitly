@@ -12,4 +12,8 @@ import java.util.UUID;
 public interface UrlRepository extends JpaRepository<Url, UUID> {
     Optional<Url> findByShortCode(String shortCode);
     List<Url> findAllByUser_IdOrderByCreatedAtDesc(UUID userId);
+    Optional<Url> findByShortCodeAndUser_Id(
+            String shortCode,
+            UUID userId
+    );
 }
