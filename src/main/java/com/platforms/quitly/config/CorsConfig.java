@@ -18,8 +18,7 @@ public class CorsConfig {
 
         config.setAllowedOrigins(List.of(
                 "https://quitly.site",
-                "https://www.quitly.site",
-                "http://localhost:5173"
+                "https://www.quitly.site"
         ));
 
         config.setAllowedMethods(List.of(

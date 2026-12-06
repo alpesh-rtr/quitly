@@ -32,7 +32,7 @@ public class TokenService {
                 .path("/auth/v1")
                 .secure(true)
                 .maxAge(Duration.ofDays(7))
-                .sameSite("None")
+                .sameSite("Lax")
                 .build();
     }
 }
