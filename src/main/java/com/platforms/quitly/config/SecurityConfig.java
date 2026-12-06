@@ -31,7 +31,8 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
                                 "/oauth2/**",
-                                "/url/shorten"
+                                "/url/shorten",
+                                "/health"
                         ).permitAll()
                         .requestMatchers(HttpMethod.GET, "/{code}").permitAll()
                         .anyRequest().authenticated())
