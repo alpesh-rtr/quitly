@@ -10,13 +10,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 @RestController
-@RequestMapping("/diagnostics")
 public class HealthController {
 
     private static final Logger log =
             LoggerFactory.getLogger(HealthController.class);
 
-    @GetMapping("/health-check")
+    @GetMapping("/diagnostics/health-check")
     public ResponseEntity<?> healthCheck(){
         log.info("UptimeRobot called Quitly health endpoint");
         ApiResponse<String> res=new ApiResponse<>(
