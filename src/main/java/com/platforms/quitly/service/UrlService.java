@@ -7,6 +7,7 @@ import com.platforms.quitly.model.User;
 import com.platforms.quitly.repository.UrlRepository;
 import com.platforms.quitly.repository.UserRepository;
 import lombok.AllArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,21 +41,13 @@ public class UrlService {
         return code.toString();
     }
 
+
     public String saveUrl(UrlDTO urlDTO, Authentication authentication) {
 
         Url url = new Url();
         url.setCreatedAt(LocalDateTime.now());
         url.setUrl(urlDTO.getUrl());
-        String code="";
 
-        if(urlDTO.getAlias()!=null){
-            code=urlDTO.getAlias();
-            url.setShortCode(code);
-        }
-        else{
-            code=generateShortCode();
-            url.setShortCode(code);
-        }
         // Attach user only when authenticated
         if (authentication != null
                 && authentication.isAuthenticated()
@@ -66,9 +59,42 @@ public class UrlService {
 
             url.setUser(user);
         }
-        urlRepository.save(url);
-        return code;
+
+        // Custom alias: do not regenerate
+        if (urlDTO.getAlias() != null) {
+
+            url.setShortCode(urlDTO.getAlias());
+            urlRepository.saveAndFlush(url);
+
+            return urlDTO.getAlias();
+        }
+
+        // Generate unique random code
+        int maxRetries = 5;
+
+        for (int i = 0; i < maxRetries; i++) {
+
+            String code = generateShortCode();
+            url.setShortCode(code);
+
+            try {
+                urlRepository.saveAndFlush(url);
+                return code;
+
+            } catch (DataIntegrityViolationException ex) {
+
+                if (i == maxRetries - 1) {
+                    throw new RuntimeException(
+                            "Unable to generate a unique short code. Please try again.",
+                            ex
+                    );
+                }
+            }
+        }
+
+        throw new RuntimeException("Short code generation failed.");
     }
+
 
     public String getOriginalUrl(String code) {
         return urlRepository.findByShortCode(code)
@@ -83,4 +109,3 @@ public class UrlService {
         urlRepository.delete(url);
     }
 }
-
