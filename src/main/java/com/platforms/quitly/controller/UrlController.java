@@ -10,6 +10,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -54,12 +55,14 @@ public class UrlController {
         return ResponseEntity.status(HttpStatus.CREATED).body(res);
     }
 
+    @Transactional
     @GetMapping("/{code}")
     public ResponseEntity<?> redirectUrl(
             @PathVariable String code) {
 
+        Url url=urlRepository.findByShortCode(code).orElseThrow();
         String originalUrl = urlService.getOriginalUrl(code);
-
+        urlRepository.incrementClicks(code);
         return ResponseEntity.status(HttpStatus.FOUND)
                 .location(URI.create(originalUrl))
                 .build();

@@ -20,6 +20,9 @@ public class Url {
     @Column(unique = true)
     private String shortCode;
 
+    @Column(nullable = false)
+    private Long clicks=0L;
+
     private LocalDateTime createdAt;
 
     @ManyToOne
