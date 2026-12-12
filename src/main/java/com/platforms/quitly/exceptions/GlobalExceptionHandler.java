@@ -21,5 +21,14 @@ public class GlobalExceptionHandler {
                 .body(res);
     }
 
-
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<?> urlNotFound(IllegalArgumentException exception){
+        ApiResponse<Void> res=new ApiResponse<>(
+                false,
+                "Url not available in records!",
+                null
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(res);
+    }
 }
