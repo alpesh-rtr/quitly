@@ -15,12 +15,10 @@ public class Url {
     private UUID id;
 
     @NotBlank
-    private String link;
+    private String url;
 
     @Column(unique = true)
     private String shortCode;
-
-    private String alias;
 
     private LocalDateTime createdAt;
 

@@ -44,31 +44,17 @@ public class UrlService {
 
         Url url = new Url();
         url.setCreatedAt(LocalDateTime.now());
-        url.setLink(urlDTO.getUrl());
+        url.setUrl(urlDTO.getUrl());
+        String code="";
 
-        String alias = urlDTO.getAlias();
-        String shortCode;
-
-        if (alias != null && !alias.isBlank()) {
-            alias = alias.trim();
-
-            if (urlRepository.findByShortCode(alias).isPresent()) {
-                throw new IllegalArgumentException("Alias is already taken");
-            }
-
-            shortCode = alias;
-            url.setAlias(alias);
-
-        } else {
-            do {
-                shortCode = generateShortCode();
-            } while (urlRepository.findByShortCode(shortCode).isPresent());
-
-            url.setAlias(null);
+        if(urlDTO.getAlias()!=null){
+            code=urlDTO.getAlias();
+            url.setShortCode(code);
         }
-
-        url.setShortCode(shortCode);
-
+        else{
+            code=generateShortCode();
+            url.setShortCode(code);
+        }
         // Attach user only when authenticated
         if (authentication != null
                 && authentication.isAuthenticated()
@@ -80,17 +66,15 @@ public class UrlService {
 
             url.setUser(user);
         }
-
         urlRepository.save(url);
-
-        return shortCode;
+        return code;
     }
 
     public String getOriginalUrl(String code) {
         return urlRepository.findByShortCode(code)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Short URL not found"))
-                .getLink();
+                        new IllegalArgumentException("Url not found"))
+                .getUrl();
     }
 
     @Transactional
