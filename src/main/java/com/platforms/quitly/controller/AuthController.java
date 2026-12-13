@@ -19,6 +19,9 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -38,6 +41,7 @@ public class AuthController {
     private final JwtUtility jwtUtility;
     private final RedisTemplate<String,String> redisTemplate;
     private final TokenRepository tokenRepository;
+    private final AuthenticationManager authenticationManager;
 
     @PostMapping("/sign-up")
     public ResponseEntity<?> signUp(@RequestBody UserDTO userDTO){
@@ -55,6 +59,12 @@ public class AuthController {
 
     @PostMapping("/sign-in")
     public ResponseEntity<?> signIn(@RequestBody UserDTO userDTO){
+
+
+        Authentication authentication=authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(
+                userDTO.getEmail(),
+                userDTO.getPassword()
+        ));
 
             User user=userRepository.findByEmail(userDTO.getEmail()).orElseThrow();
             String refreshToken= tokenService.createRefreshToken(user);
